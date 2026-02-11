@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>日历笔记</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="app" class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand__title">日历笔记</div>
+          <div class="brand__sub">专注某段日期行程规划</div>
+        </div>
+        <div class="topbar__actions">
+          <button id="printBtn" class="btn btn--ghost" type="button">打印</button>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="panel">
+          <div class="panel__header">
+            <h2 class="panel__title">1) 主题模版</h2>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="themeSelect">选择主题</label>
+            <select id="themeSelect" class="field__control">
+              <option value="exam">考试 / 学习</option>
+              <option value="newyear">新年短期规划</option>
+              <option value="event">活动主题</option>
+              <option value="custom">自定义提示词</option>
+            </select>
+          </div>
+
+          <div id="customPromptWrap" class="field is-hidden">
+            <label class="field__label" for="customPrompt">提示词</label>
+            <input
+              id="customPrompt"
+              class="field__control"
+              type="text"
+              placeholder="例如：樱花，极简，粉色，温柔，手账风"
+              autocomplete="off"
+            />
+            <div class="field__help">
+              不接外部接口时，会使用提示词生成可打印的程序化背景；也可上传自定义图片。
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="bgUpload">自定义背景图片（可选）</label>
+            <input id="bgUpload" class="field__control" type="file" accept="image/*" />
+          </div>
+
+          <div class="panel__divider"></div>
+
+          <div class="panel__header">
+            <h2 class="panel__title">2) 日期范围</h2>
+          </div>
+
+          <div class="grid2">
+            <div class="field">
+              <label class="field__label" for="startDate">开始日期</label>
+              <input id="startDate" class="field__control" type="date" />
+            </div>
+            <div class="field">
+              <label class="field__label" for="endDate">结束日期</label>
+              <input id="endDate" class="field__control" type="date" />
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="generateBtn" class="btn" type="button">生成格子</button>
+            <button id="saveBtn" class="btn btn--primary" type="button">保存</button>
+            <button id="newBtn" class="btn btn--ghost" type="button">新建</button>
+          </div>
+
+          <div class="panel__divider"></div>
+
+          <div class="panel__header">
+            <h2 class="panel__title">3) 格子样式</h2>
+          </div>
+
+          <div class="grid2">
+            <div class="field">
+              <label class="field__label" for="cellBgColor">格子背景色</label>
+              <input id="cellBgColor" class="field__control" type="color" />
+            </div>
+            <div class="field">
+              <label class="field__label" for="cellBgOpacity">格子透明度（<span id="cellBgOpacityValue"></span>%）</label>
+              <input id="cellBgOpacity" class="field__control" type="range" min="20" max="100" step="1" />
+            </div>
+          </div>
+
+          <div class="grid2">
+            <div class="field">
+              <label class="field__label" for="cellHeadBgColor">日期条背景色</label>
+              <input id="cellHeadBgColor" class="field__control" type="color" />
+            </div>
+            <div class="field">
+              <label class="field__label" for="cellHeadBgOpacity">日期条透明度（<span id="cellHeadBgOpacityValue"></span>%）</label>
+              <input id="cellHeadBgOpacity" class="field__control" type="range" min="0" max="60" step="1" />
+            </div>
+          </div>
+
+          <div class="grid2">
+            <div class="field">
+              <label class="field__label" for="cellTextColor">内容文字颜色</label>
+              <input id="cellTextColor" class="field__control" type="color" />
+            </div>
+            <div class="field">
+              <label class="field__label" for="cellHeadTextColor">日期文字颜色</label>
+              <input id="cellHeadTextColor" class="field__control" type="color" />
+            </div>
+          </div>
+
+          <div class="grid2">
+            <div class="field">
+              <label class="field__label" for="cellFontFamily">字体</label>
+              <select id="cellFontFamily" class="field__control">
+                <option value="var(--font)">系统默认</option>
+                <option value="ui-sans-serif, system-ui, -apple-system, &quot;Segoe UI&quot;, Arial, &quot;PingFang SC&quot;, &quot;Microsoft YaHei&quot;, sans-serif">
+                  无衬线
+                </option>
+                <option value="ui-serif, &quot;Times New Roman&quot;, SimSun, serif">衬线</option>
+                <option value="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, &quot;Courier New&quot;, monospace">
+                  等宽
+                </option>
+                <option value="cursive">手写风</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field__label" for="cellFontSize">字号（<span id="cellFontSizeValue"></span>px）</label>
+              <input id="cellFontSize" class="field__control" type="range" min="10" max="20" step="1" />
+            </div>
+          </div>
+
+          <div class="panel__divider"></div>
+
+          <div class="panel__header">
+            <h2 class="panel__title">已保存笔记</h2>
+          </div>
+          <div class="saved">
+            <select id="savedSelect" class="field__control"></select>
+            <div class="actions actions--tight">
+              <button id="loadBtn" class="btn btn--ghost" type="button">打开</button>
+              <button id="deleteBtn" class="btn btn--danger" type="button">删除</button>
+            </div>
+          </div>
+
+          <div id="status" class="status" role="status" aria-live="polite"></div>
+        </section>
+
+        <section class="preview">
+          <div class="preview__header">
+            <h2 class="panel__title">预览</h2>
+            <div class="preview__meta" id="previewMeta"></div>
+          </div>
+          <div id="printArea" class="print-area">
+            <div id="bgLayer" class="bg-layer" aria-hidden="true"></div>
+            <div id="calendar" class="calendar" aria-label="日历格子"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
